@@ -34,11 +34,11 @@ The file main.cpp is small example how the tictactoe iterator/range view can be 
 
 ## How to build
 
-cd tictactoe-view
+```
 mkdir build
 cd build
 cmake ..
 make
 ./main
-./fake-main
 ./g-tests
+```
