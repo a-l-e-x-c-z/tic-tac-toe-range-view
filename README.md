@@ -1,5 +1,7 @@
 # tic-tac-toe-range-view
 
+## auto view = data | tictactoe("OXOXX");
+
 Toy implementation of iterator, range view in C++.
 
 The well know TicTacToe game uses O and X marks for playing the games on the grid.
@@ -32,13 +34,13 @@ Google Test framework is used for tests in the g-tests.cpp source file.
 
 The file main.cpp is small example how the tictactoe iterator/range view can be used.
 
-## How to build
+## How to build and run
 
-```
+cd tictactoe-view
 mkdir build
 cd build
 cmake ..
 make
 ./main
+./fake-main
 ./g-tests
-```
