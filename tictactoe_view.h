@@ -1,7 +1,6 @@
 #ifndef _TICTACTOE_VIEW_H_
 #define _TICTACTOE_VIEW_H_
 
-#include <iostream>
 #include <vector>
 #include <ranges>
 #include <iterator>
@@ -25,6 +24,14 @@ public:
     tictactoe_view(V base_param, const char* tictactoe_pattern_param) : base(std::move(base_param)), tictactoe_pattern(std::string(tictactoe_pattern_param)) {}
     tictactoe_view(V base_param, std::string tictactoe_pattern_param) : base(std::move(base_param)), tictactoe_pattern(tictactoe_pattern_param) {}
 
+    // range structure
+    struct range_usage
+    {
+        size_t left;     // left/bottom range boudary/index
+        size_t right;    // right/upper range boundary/index
+        bool use;
+    };
+
     // inner iterator 
     class iterator
     {
@@ -34,90 +41,23 @@ public:
         base_iterator current;
         base_sentinel end;
         std::string tictactoe_pattern;
-        size_t ttt_item;
-        std::vector<difference_type> ttt_steps;
+        std::vector<range_usage> subranges;
 
-        // tictactoe_pattern string to steps vector
-        void pattern2steps()
+        // tictactoe_pattern string to subranges vector
+        void pattern2subranges()
         {
-            size_t range_length = std::ranges::distance(current, end);
-            size_t pattern_length = tictactoe_pattern.size();
-            //std::cout << "pattern2steps pattern:" << tictactoe_pattern << " rl:" << range_length << " pl:" << pattern_length<< std::endl;
-
-            ttt_steps.clear();
-
-            // zero range_length
-            if (range_length == 0)
-            {
-                //std::cout << "range length is zero!" << std::endl;
-                ttt_steps.push_back(1);
-                return;
-            }
-
-            // only X in pattern, so it is empty range
-            if (tictactoe_pattern.find('O') == std::string::npos)
-            {
-                if (range_length < 2)
-                    range_length = 2;
-
-                //std::cout << "empty view! range lenth:" << range_length << std::endl;
-                ttt_steps.push_back(range_length);
-                return;
-            }
-
-            // only O in pattern, so it is full range
-            if (tictactoe_pattern.find('X') == std::string::npos)
-            {
-                //std::cout << "full view!" << std::endl;
-                for(int i=0;i<range_length;i++)
-                ttt_steps.push_back(1);
-                return;
-            }
-
-            size_t ratio = range_length/pattern_length;
-
-            //std::cout << "range/pattern ratio:" << ratio << std::endl;
-
-            // iterate the pattern
-            for(int i=0; i<pattern_length; i++)
-            {
-                // pattern is longer than range data
-                if (i == range_length)
-                    break;
-
-                // include into the view    
-                if (tictactoe_pattern[i] == 'O')
-                { 
-                    for (int i=0;i<ratio-1; i++)
-                    {
-                        //std::cout << "O push: 1" << std::endl;
-                        ttt_steps.push_back(1);
-                    }
-                }
-
-                // exclude from the view
-                if (tictactoe_pattern[i] == 'X')
-                {
-                    int add;
-                    if (i==0)
-                       add=0;
-                    else
-                       add=1;
-
-                    if (i==pattern_length-1)
-                       add=ratio;   
-
-                    int step = ratio+add;
-                    //std::cout << "X push:" << step << std::endl;
-                    ttt_steps.push_back(step);
-                }
-            }
-
             // print out the pattern to vector
             //std::cout << "log ttt_steps vector:" << std::endl;
             //for (auto v : ttt_steps)
             //   std::cout << v << "/";
             //std::cout << std::endl;
+        }
+
+        // simplify pattern, XXOO -> XO, XXXOOO -> XO etc.
+        std::string simplify_pattern()
+        {
+           std::string simplified_pattern = tictactoe_pattern;
+           return simplified_pattern;
         }
 
     public:
